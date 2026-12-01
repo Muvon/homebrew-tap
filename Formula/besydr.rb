@@ -3,26 +3,26 @@
 class Besydr < Formula
   desc "Supervisor and memory that runs beside a coding agent"
   homepage "https://besydr.com"
-  version "0.7.0"
+  version "0.7.1"
   license :cannot_represent
 
   # Only ARM macOS builds are published — no x86_64 macOS asset exists
   on_macos do
     on_arm do
       url "https://cdn.besydr.com/#{version}/besydr-#{version}-aarch64-apple-darwin.tar.gz"
-      sha256 "6cc337dcf178e4b943168c782bc5c01a34d9073879512705b06782d9d595cd89"
+      sha256 "15d5e092937ba6b389f6cc6c9d353f87faa466e6de8511a70f79b7b225a6084a"
     end
   end
 
   on_linux do
     on_arm do
       url "https://cdn.besydr.com/#{version}/besydr-#{version}-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "45c5013ff23b6554b602186e491321486dacf50d85d601107980044ae0dde598"
+      sha256 "f7ee6c6629e997c87f6db6b94dc61d6480144f2680da0ca357a5931582b30dbe"
     end
 
     on_intel do
       url "https://cdn.besydr.com/#{version}/besydr-#{version}-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "3021a27db77bf5bbf2ea1408bea18bd363afa615132d3914dca380a3366957cb"
+      sha256 "e99da4aaf08558e230971664eb36643fe99d173ed1970585af3732500b909598"
     end
   end
 
