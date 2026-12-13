@@ -1,0 +1,83 @@
+name: Update Octorun
+
+# Octorun's release workflow sends this event once the GitHub release is published. The
+# event carries the version and the SHA-256 of the macOS archive, so nothing is downloaded
+# here. The formula is written whole from the template below: change the template, not
+# Formula/octorun.rb.
+on:
+  repository_dispatch:
+    types: [octorun-release]
+
+jobs:
+  update:
+    name: Update octorun formula to ${{ github.event.client_payload.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout tap
+        uses: actions/checkout@v4
+
+      - name: Write formula
+        id: formula
+        shell: bash # the checks below use [[ =~ ]]
+        run: |
+          set -eu
+          # Both values go into the formula as they are, so the whole value must fit.
+          # grep would pass a value of several lines as soon as one line fits; [[ =~ ]] does not.
+          version_pattern='^[0-9]+\.[0-9]+\.[0-9]+$'
+          sha256_pattern='^[0-9a-f]{64}$'
+          version=$(jq -r '.client_payload.version // ""' "$GITHUB_EVENT_PATH")
+          if ! [[ $version =~ $version_pattern ]]; then
+            echo "::error::the version in the event is not like 1.2.3"
+            exit 1
+          fi
+          macos_arm=$(jq -r '.client_payload.sha256["aarch64-apple-darwin"] // ""' "$GITHUB_EVENT_PATH")
+          if ! [[ $macos_arm =~ $sha256_pattern ]]; then
+            echo "::error::the SHA-256 for aarch64-apple-darwin in the event is not 64 hex digits"
+            exit 1
+          fi
+
+          # The shell fills in $version and the hash; #{...} is left for Ruby.
+          cat > Formula/octorun.rb <<FORMULA
+          # Written by .github/workflows/update-octorun.yml at each Octorun release.
+          # Change the template in that workflow, not this file.
+          class Octorun < Formula
+            desc "Connects a Docker host to a control plane and hosts Octomind machines on it"
+            homepage "https://github.com/muvon/octorun"
+            version "$version"
+            license "Apache-2.0"
+
+            # Only ARM macOS builds are published — no x86_64 macOS asset exists
+            on_macos do
+              on_arm do
+                url "https://github.com/Muvon/octorun/releases/download/#{version}/octorun-#{version}-aarch64-apple-darwin.tar.gz"
+                sha256 "$macos_arm"
+              end
+            end
+
+            def install
+              bin.install "octorun"
+            end
+
+            test do
+              assert_match version.to_s, shell_output("#{bin}/octorun --version")
+            end
+          end
+          FORMULA
+          ruby -c Formula/octorun.rb
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and push
+        env:
+          VERSION: ${{ steps.formula.outputs.version }}
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add Formula/octorun.rb
+          # The same version sent a second time changes nothing, and git refuses an empty commit.
+          if git diff --cached --quiet; then
+            echo "Formula/octorun.rb is already at $VERSION"
+            exit 0
+          fi
+          git commit -m "octorun $VERSION"
+          git push

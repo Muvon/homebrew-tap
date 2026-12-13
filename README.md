@@ -52,6 +52,16 @@ High-performance LLM proxy server with completion chaining and full request/resp
 brew install muvon/tap/octohub
 ```
 
+### octorun
+
+Connects a Docker host to Octomind Cloud, Gitwork, or another control plane, and hosts Octomind machines on it.
+
+```bash
+brew install muvon/tap/octorun
+```
+
+> **Note:** The formula appears with the first Octorun release after 0.1.0. macOS builds are ARM only (Apple Silicon).
+
 ### yoda
 
 Dockerize any project and deploy it to your servers — with pure Bash.
@@ -123,4 +133,5 @@ brew install --cask muvon/tap/typetab
 - [octofs](https://github.com/muvon/octofs) · [docs](https://octomind.run/product/octofs/)
 - [octobrain](https://github.com/muvon/octobrain) · [docs](https://octomind.run/product/octobrain/)
 - [octohub](https://github.com/muvon/octohub)
+- [octorun](https://github.com/muvon/octorun)
 - [yoda](https://github.com/muvon/yoda)
