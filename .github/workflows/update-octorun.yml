@@ -1,9 +1,9 @@
 name: Update Octorun
 
-# Octorun's release workflow sends this event once the GitHub release is published. The
-# event carries the version and the SHA-256 of the macOS archive, so nothing is downloaded
-# here. The formula is written whole from the template below: change the template, not
-# Formula/octorun.rb.
+# Octorun's release workflow sends this event once the release is on cdn.octomind.run,
+# where the formula downloads from. The event carries the version and the SHA-256 of the
+# macOS archive, so nothing is downloaded here. The formula is written whole from the
+# template below: change the template, not Formula/octorun.rb.
 on:
   repository_dispatch:
     types: [octorun-release]
@@ -50,7 +50,7 @@ jobs:
             # Only ARM macOS builds are published — no x86_64 macOS asset exists
             on_macos do
               on_arm do
-                url "https://github.com/Muvon/octorun/releases/download/#{version}/octorun-#{version}-aarch64-apple-darwin.tar.gz"
+                url "https://cdn.octomind.run/download/octorun/#{version}/octorun-#{version}-aarch64-apple-darwin.tar.gz"
                 sha256 "$macos_arm"
               end
             end
