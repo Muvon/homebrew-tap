@@ -3,14 +3,14 @@
 class Octorun < Formula
   desc "Connects a Docker host to a control plane and hosts Octomind machines on it"
   homepage "https://github.com/muvon/octorun"
-  version "0.7.0"
+  version "0.7.1"
   license "Apache-2.0"
 
   # Only ARM macOS builds are published — no x86_64 macOS asset exists
   on_macos do
     on_arm do
       url "https://cdn.octomind.run/download/octorun/#{version}/octorun-#{version}-aarch64-apple-darwin.tar.gz"
-      sha256 "cb6240cd2e65c947c2db13911dbb6ad10df85e8d9022f2e4d3f69e8726f19480"
+      sha256 "9e94aa6074108bf8f0a7fe38e2b00dfe6451a0e769d4cf2f12aad8563333bd2d"
     end
   end
 
