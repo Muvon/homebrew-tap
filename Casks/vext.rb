@@ -1,6 +1,6 @@
 cask "vext" do
-  version "1.7.0"
-  sha256 "56ac3a2eb342265688c23420ad2dba6eddaa951be23caaede569e236f82845f2"
+  version "1.8.0"
+  sha256 "58f7ef4611258486c9934ad288e36eaab8ac7e51ed6053e5997527200fa12987"
 
   url "https://cdn.getvext.app/#{version.major}/Vext-#{version}.dmg"
   name "Vext"
