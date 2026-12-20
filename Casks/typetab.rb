@@ -1,6 +1,6 @@
 cask "typetab" do
-  version "1.2.0"
-  sha256 "f2f412696071f1b64459db752f693cb7eaf39f133cd9c515f6db886fc565ee8d"
+  version "1.2.1"
+  sha256 "24e72ff4f61afd09044e4b63ad521acbaf5613981c3db82d89c42c92e482eec8"
 
   url "https://cdn.typetab.app/#{version.major}/TypeTab-#{version}.dmg"
   name "TypeTab"
