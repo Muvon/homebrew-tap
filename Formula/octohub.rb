@@ -1,14 +1,14 @@
 class Octohub < Formula
   desc "High-performance LLM proxy server with completion chaining and request/response logging"
   homepage "https://github.com/muvon/octohub"
-  version "0.20.0"
+  version "0.20.1"
   license "Apache-2.0"
 
   # Only ARM macOS builds are published — no x86_64 macOS asset exists
   on_macos do
     on_arm do
       url "https://github.com/muvon/octohub/releases/download/#{version}/octohub-#{version}-aarch64-apple-darwin.tar.gz"
-      sha256 "63fb172215e321347f71c0860f2df3c818a43ae7e3580df59ec40947221b2ed5"
+      sha256 "04138bea17a0f0790289020f5a66a4764d1db4f63b06ebffb1063bd32082bbe0"
     end
   end
 
