@@ -1,14 +1,14 @@
 class Octocode < Formula
   desc "AI-powered code indexer with semantic search, GraphRAG knowledge graphs, and MCP server"
   homepage "https://octomind.run/product/octocode/"
-  version "0.30.3"
+  version "0.30.4"
   license "Apache-2.0"
 
   # Only ARM macOS builds are published — no x86_64 macOS asset exists
   on_macos do
     on_arm do
       url "https://github.com/muvon/octocode/releases/download/#{version}/octocode-#{version}-aarch64-apple-darwin.tar.gz"
-      sha256 "24a4cccbe8ac447851e66b93dd02d4dd0b3ad7a00dc4ae55791df4efb5edc27d"
+      sha256 "d1bad7b825218fc5e3813ddffff386e1d315fea93f0c702b5b253f09cd6a5e25"
     end
   end
 
