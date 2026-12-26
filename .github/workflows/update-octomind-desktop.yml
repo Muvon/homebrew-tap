@@ -1,0 +1,96 @@
+name: Update octomind-app Cask
+
+# octomind-desktop's notify-tap.yml sends this event once a release of Octomind for Mac is
+# published, by which point the DMG is on cdn.octomind.run. The cask is written whole from the
+# template below, the first time too: change the template, not Casks/octomind-app.rb.
+# It is octomind-app and not octomind because that is the formula of the command line.
+on:
+  repository_dispatch:
+    types: [octomind-desktop-release]
+
+jobs:
+  update:
+    name: Update octomind-app cask to ${{ github.event.client_payload.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout tap
+        uses: actions/checkout@v4
+
+      - name: Fetch DMG and write cask
+        id: cask
+        shell: bash # the check below uses [[ =~ ]]
+        run: |
+          set -eu
+          # The version goes into the address and the cask as it is, so the whole value must fit.
+          version_pattern='^[0-9]+\.[0-9]+\.[0-9]+$'
+          version=$(jq -r '.client_payload.version // ""' "$GITHUB_EVENT_PATH")
+          if ! [[ $version =~ $version_pattern ]]; then
+            echo "::error::the version in the event is not like 1.2.3"
+            exit 1
+          fi
+
+          url="https://cdn.octomind.run/download/octomind-desktop/${version}/Octomind-${version}.dmg"
+          dmg="$RUNNER_TEMP/octomind.dmg"
+          # CDN may need a moment to propagate after the release publishes.
+          fetched=false
+          for i in 1 2 3 4 5; do
+            if curl -fsSL "$url" -o "$dmg"; then
+              fetched=true
+              break
+            fi
+            echo "DMG not yet at ${url} (attempt $i), retrying in 20s..."
+            sleep 20
+          done
+          if ! $fetched || [ ! -s "$dmg" ]; then
+            echo "::error::failed to fetch ${url}"
+            exit 1
+          fi
+          sha256=$(sha256sum "$dmg" | awk '{print $1}')
+
+          # The shell fills in $version and $sha256; #{...} is left for Ruby.
+          cat > Casks/octomind-app.rb <<CASK
+          # Written by .github/workflows/update-octomind-desktop.yml at each release of Octomind for Mac.
+          # Change the template in that workflow, not this file.
+          cask "octomind-app" do
+            version "$version"
+            sha256 "$sha256"
+
+            url "https://cdn.octomind.run/download/octomind-desktop/#{version}/Octomind-#{version}.dmg"
+            name "Octomind"
+            desc "Runs Octomind agents side by side, with the plan, proof and cost of each task"
+            homepage "https://octomind.run/"
+
+            auto_updates true
+            depends_on arch: :arm64
+            depends_on macos: ">= :sequoia"
+
+            app "Octomind.app"
+
+            # ~/.local/share/octomind stays: the octomind command line keeps its data there too.
+            zap trash: [
+              "~/Library/Application Support/run.octomind.desktop",
+              "~/Library/Caches/run.octomind.desktop",
+              "~/Library/HTTPStorages/run.octomind.desktop",
+              "~/Library/Logs/Octomind",
+              "~/Library/Preferences/run.octomind.desktop.plist",
+            ]
+          end
+          CASK
+          ruby -c Casks/octomind-app.rb
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and push
+        env:
+          VERSION: ${{ steps.cask.outputs.version }}
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add Casks/octomind-app.rb
+          # The same version sent a second time changes nothing, and git refuses an empty commit.
+          if git diff --cached --quiet; then
+            echo "Casks/octomind-app.rb is already at $VERSION"
+            exit 0
+          fi
+          git commit -m "octomind-app $VERSION"
+          git push
