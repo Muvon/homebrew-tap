@@ -82,6 +82,16 @@ Update it later with `brew upgrade --fetch-HEAD muvon/tap/yoda`.
 
 ## Casks
 
+### octomind-app
+
+Octomind for Mac: agents working side by side on your projects, with the plan, proof and cost of each task. The command line alone is the [octomind](#octomind) formula.
+
+```bash
+brew install --cask muvon/tap/octomind-app
+```
+
+> **Note:** The cask appears with the first release of the app. Apple Silicon only. Requires macOS Sequoia or newer.
+
 ### octoweb
 
 Lightweight macOS browser with AI assistant integration via ACP.
