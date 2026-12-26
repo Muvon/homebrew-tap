@@ -1,7 +1,7 @@
 class Octomind < Formula
   desc "Session-based AI development assistant with MCP tools and multi-provider AI integration"
   homepage "https://octomind.run/product/octomind/"
-  version "0.86.0"
+  version "0.86.1"
   license "Apache-2.0"
 
   depends_on "git"
@@ -10,7 +10,7 @@ class Octomind < Formula
   on_macos do
     on_arm do
       url "https://github.com/muvon/octomind/releases/download/#{version}/octomind-#{version}-aarch64-apple-darwin.tar.gz"
-      sha256 "12effaf9abab4f87e4060826dc847c3a8536692d94bd5c1de1d7eede5231eb3b"
+      sha256 "ef0b30a4655248565f70974e351a31954c750e9e20138012dd4468c802ef4895"
     end
   end
 
